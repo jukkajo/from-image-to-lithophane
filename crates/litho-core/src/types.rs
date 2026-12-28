@@ -403,8 +403,10 @@ mod tests {
 
     #[test]
     fn validates_border_styles_and_frameless_lip() {
-        let mut params = LithoParams::default();
-        params.border = BorderStyle::Frameless { bottom_lip_mm: 0.5 };
+        let mut params = LithoParams {
+            border: BorderStyle::Frameless { bottom_lip_mm: 0.5 },
+            ..Default::default()
+        };
         assert!(matches!(
             params.validate(),
             Err(LithoError::InvalidParam {
@@ -445,8 +447,10 @@ mod tests {
 
     #[test]
     fn validates_shape_curvature_and_angle_bounds() {
-        let mut params = LithoParams::default();
-        params.shape = ShapeProjection::Flat;
+        let mut params = LithoParams {
+            shape: ShapeProjection::Flat,
+            ..Default::default()
+        };
         assert!(params.validate().is_ok());
 
         params.shape = ShapeProjection::Arc {
