@@ -119,6 +119,34 @@ impl Default for ImagePrepParams {
     }
 }
 
+impl ImagePrepParams {
+    /// Validates Stage 1 image resampling, contrast, and denoising bounds.
+    pub fn validate(&self) -> Result<(), LithoError> {
+        require_finite("width_mm", self.width_mm)?;
+        require_finite("height_mm", self.height_mm)?;
+        require_finite("px_per_mm", self.px_per_mm)?;
+        require_finite("contrast", self.contrast)?;
+        require_finite("denoise_sigma", self.denoise_sigma)?;
+
+        if self.width_mm < 10.0 {
+            return Err(invalid("width_mm", "must be at least 10.0 mm"));
+        }
+        if self.height_mm < 10.0 {
+            return Err(invalid("height_mm", "must be at least 10.0 mm"));
+        }
+        if !(1.0..=20.0).contains(&self.px_per_mm) {
+            return Err(invalid("px_per_mm", "must be within [1.0, 20.0] px/mm"));
+        }
+        if !(0.5..=2.0).contains(&self.contrast) {
+            return Err(invalid("contrast", "must be within [0.5, 2.0]"));
+        }
+        if !(0.0..=2.0).contains(&self.denoise_sigma) {
+            return Err(invalid("denoise_sigma", "must be within [0.0, 2.0]"));
+        }
+        Ok(())
+    }
+}
+
 /// Complete configuration for generating a watertight lithophane mesh.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct LithoParams {
@@ -143,29 +171,7 @@ impl LithoParams {
     }
 
     fn validate_image(&self) -> Result<(), LithoError> {
-        let img = &self.image;
-        require_finite("width_mm", img.width_mm)?;
-        require_finite("height_mm", img.height_mm)?;
-        require_finite("px_per_mm", img.px_per_mm)?;
-        require_finite("contrast", img.contrast)?;
-        require_finite("denoise_sigma", img.denoise_sigma)?;
-
-        if img.width_mm < 10.0 {
-            return Err(invalid("width_mm", "must be at least 10.0 mm"));
-        }
-        if img.height_mm < 10.0 {
-            return Err(invalid("height_mm", "must be at least 10.0 mm"));
-        }
-        if !(1.0..=20.0).contains(&img.px_per_mm) {
-            return Err(invalid("px_per_mm", "must be within [1.0, 20.0] px/mm"));
-        }
-        if !(0.5..=2.0).contains(&img.contrast) {
-            return Err(invalid("contrast", "must be within [0.5, 2.0]"));
-        }
-        if !(0.0..=2.0).contains(&img.denoise_sigma) {
-            return Err(invalid("denoise_sigma", "must be within [0.0, 2.0]"));
-        }
-        Ok(())
+        self.image.validate()
     }
 
     fn validate_optical(&self) -> Result<(), LithoError> {
