@@ -5,7 +5,14 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+bytemuck.workspace = true
+eframe = { version = "0.29", default-features = false, features = ["wgpu", "default_fonts", "x11", "wayland", "accesskit"] }
+egui = "0.29"
+glam = "0.29"
+image.workspace = true
 litho-core.workspace = true
+rfd = "0.15"
+wgpu = "22"
 
 [lints]
 workspace = true
