@@ -109,13 +109,15 @@ fn resolve_height_mm(
     img_width: u32,
     img_height: u32,
 ) -> f32 {
-    explicit_height.unwrap_or_else(|| {
+	if let Some(h) = explicit_height {
+          return h;
+	}
+ 
         if img_width == 0 {
             width_mm
         } else {
             width_mm * (img_height as f32) / (img_width as f32)
         }
-    })
 }
 
 fn build_params(args: &ConvertArgs, img_width: u32, img_height: u32) -> LithoParams {
